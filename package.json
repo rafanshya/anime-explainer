@@ -1,0 +1,14 @@
+{
+  "name": "anime-explainer",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node scripts/uji-anatomi.cjs && node scripts/uji-bidang.cjs && node scripts/uji-putar.cjs"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1"
+  }
+}

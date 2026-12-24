@@ -1,0 +1,20 @@
+# Gerak karakter dengan rig 3D
+
+Gunakan alur ini bila pengguna meminta anatomi bervolume, rig 3D, putaran bebas atau FBX. Gunakan materi yang diunggah untuk identitas wajah dan desain pakaian. Bila pilihan format belum jelas, simpan sumber yang bisa diedit serta GLB. Sertakan FBX jika relevan dan tersedia ekspor yang dapat diuji. Jangan menamai ulang ekstensi file untuk berpindah format.
+
+## Konstruksi dan pose
+
+1. Tentukan batas tubuh dari framing adegan. Catat unit, sumbu atas, arah depan dan skala satu kepala dari gambar netral. Uji model dari depan, tiga perempat, profil dan belakang dengan kamera tetap sebelum membuat gerakan.
+2. Buat permukaan tengkorak, bidang pipi, dagu, hidung dan telinga yang punya kedalaman. Gunakan volume ini di semua sudut. Pastikan sisi jauh tertutup permukaan yang lebih dekat. Saat karakter melihat ke atas atau bawah, pastikan perubahan tinggi mata, garis rahang dan letak telinga berasal dari transformasi yang sama.
+3. Buat rantai panggul → tulang belakang → dada → pangkal leher → ruas leher → kepala. Pisahkan putaran terhadap sumbu tegak, kemiringan ke samping dan anggukan. Gunakan rotasi lokal dengan quaternion untuk menyimpan gerak. Bedakan arah badan dan kepala. Periksa [pergerakan tulang belakang menurut OpenStax](https://openstax.org/books/anatomy-and-physiology-2e/pages/9-5-types-of-body-movements).
+4. Dari dada, pasang selangka, bahu, lengan atas, siku, pergelangan, telapak dan ruas jari. Selangka dan belikat terkait dengan permukaan rongga dada. Saat bahu diputar, cek pemendekan tampak depan dan perubahan posisi dari samping. Lihat [anatomi bahu untuk gambar figur](https://www.proko.com/course-lesson/anatomy-of-the-shoulder-bones). Bila tangan harus menyentuh objek, gunakan sasaran IK dan periksa kontak saat siku bergerak.
+5. Ikat tiap titik permukaan ke tulang terdekat dengan jumlah bobot satu. Sebar bobot di leher, bahu, dan siku untuk menghindari tekukan tajam. Bedakan tulang utama yang panjangnya tetap dari kontrol ekspresi. Pertahankan sambungan kerah ke leher dan jubah ke bahu. Buat pangkal rambut mengikuti tengkorak, ujungnya mengikuti gerak susulan. Periksa tembusan pada bahu, kerah dan wajah dari beberapa kamera.
+6. Atur pose kunci, percepatan dan jeda sesuai maksud karakter. Untuk menoleh, coba tatapan berpindah dahulu, kepala mengikuti, bahu dan dada menyusul, sisa gerak rambut mereda. Pakai waktu absolut, lalu hitung pose tiap frame. Saat karakter diam, jaga napas tetap halus. Periksa kontak mata dua karakter dari sudut kamera akhir.
+7. Uji lintasan untuk kedua arah. Bandingkan kecepatan normal dan setengah. Tinjau gerak lambat di sudut kritis serta potongan di sekitar kedipan dan perubahan arah. Perhatikan garis siluet tanpa efek, kedalaman lengan dan ruang di antara wajah. Dorongan kamera tidak menggantikan gerakan tulang.
+
+## Ekspor dan verifikasi
+
+- Untuk Three.js, periksa bobot dan indeks tulang pada SkinnedMesh, pose dasar, matriks ikatan, transformasi dunia, serta orientasi normal. Bekukan salinan animasi ke track posisi, rotasi dan skala lokal pada laju sumber. Hindari mengubah skala tulang penopang untuk meniru perspektif.
+- Jalankan `node scripts/uji-rig-3d.cjs tokoh.glb` dari folder skill untuk model GLB dengan animasi tersimpan. Skrip memeriksa kontainer biner, hubungan tulang dan mesh, saluran animasi serta durasi dari metadata. Ini belum memeriksa hasil deformasi di layar.
+- Buka lagi FBX hasil ekspor pada scene kosong. Periksa jumlah tulang, bobot, warna, laju frame, rentang animasi dan contoh transformasi kepala. Pastikan tidak ada jeda tambahan saat pengulangan. Sertakan sumber shader jika tampilan ekspor standar berbeda dari hasil render.
+- Dalam hasil akhir, sebutkan cakupan tubuh, durasi klip dan gerak yang belum dibuat. Bedakan pengujian adegan dari ekspor seluruh film.
