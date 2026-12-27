@@ -9,7 +9,9 @@ Ikuti tahap yang diminta. Jika pengguna meminta video jadi, lanjutkan dari naska
 
 ## Patokan utama untuk fun fact anime
 
-Untuk adegan bicara dan menoleh, ikuti [patokan Guen V2 dan Maomao V5](references/guen-maomao.md). Pakai model pilihan pengguna dan pertahankan bentuk kepala lokal selama rotasi. Gerakkan mata lebih dulu, susul dengan kepala dan bahu, lalu redakan ayunan rambut. Pisahkan bukaan bibir dari rahang dan cocokkan giliran bicara dengan audio. Panduan [Bekas Luka Jinshi](references/patokan-jinshi.md) tetap menjadi acuan tambahan untuk kontur wajah panjang, struktur cerita dan subtitle. Untuk proyek baru mulai dari 1080 × 1920 pada 60 fps.
+Untuk wajah, ekspresi dan artikulasi saat menoleh, ikuti [patokan Lishu versi akhir](references/patokan-lishu.md). Pertahankan model yang sudah dipilih untuk setiap tokoh. Periksa volume pipi, rahang, mata dan letak sudut bibir pada pose depan, saat berputar dan saat kembali. Animasikan perubahan perasaan sepanjang kalimat. Cocokkan bentuk bibir dengan vokal dan penutupan M/B/P sambil menjaga gerak rahang tetap halus. Uji bagian paling sulit dengan kamera tetap sebelum render penuh.
+
+Ikuti [Guen V2 dan Maomao V5](references/guen-maomao.md) untuk urutan tatapan, kepala, bahu, rambut, gestur dan giliran bicara. Gunakan [Bekas Luka Jinshi](references/patokan-jinshi.md) untuk wajah panjang, struktur cerita dan subtitle. Untuk proyek baru mulai dari 1080 × 1920 pada 60 fps.
 
 Jika pengguna meminta penilaian model, tampilkan hasil render tampak depan, sudut acuan dan ekspresi berdampingan dengan unggahan serta versi sebelumnya bila ada. Jika meminta uji gerak, buat cuplikan singkat dengan kamera tetap, adegan bersubtitle, video bersih dan [pemutar per frame](references/guen-maomao.md#pemutar-lokal). Untuk video jadi, gunakan pemeriksaan ini di dalam produksi. Ikuti batas tahap yang diminta pengguna.
 
@@ -37,6 +39,7 @@ Ikuti [contoh narasi Jinshi](references/narasi-jinshi-elevenlabs.txt) untuk gaya
 - Tempatkan tag bahasa Inggris sebelum frasa yang berubah nada. Misalnya, gunakan [playful] untuk nada bercanda, [softly] untuk momen tulus, [slowly] untuk memperlambat tempo, dan [chuckling] saat narator tertawa kecil. Pilih sesuai adegan dan hindari menandai setiap kalimat.
 - Berikan naskah siap salin dalam satu blok teks. Jika menyimpan berkas, buat TXT UTF-8 berisi ucapan, jeda, dan tag saja. Pisahkan judul, arahan visual, sumber, serta perkiraan durasi dari naskah.
 - Kalau pengguna meminta naskah saja, cukup siapkan naskah. Saat rekaman tersedia, gunakan ucapan dan jeda aktual untuk sinkronisasi. Hilangkan tag pengarahan suara dari teks layar dan subtitle.
+- Simpan kredensial ElevenLabs di luar repo. Baca dari lingkungan saat diperlukan. Saat membagikan skill, tinjau daftar file dan isi setiap commit yang akan dikirim. Keluarkan kredensial, konfigurasi pribadi, hasil API dan media proyek.
 
 ## Dari pertanyaan ke adegan
 

@@ -1,6 +1,10 @@
 # Anime Explainer
 
-Skill untuk Codex yang membantu membuat video fun fact anime dalam bahasa Indonesia. Mulai dari [SKILL.md](SKILL.md). Untuk adegan percakapan, gunakan [gerak Guen dan Maomao](references/guen-maomao.md) dengan sinkronisasi bibir dan pemutar per frame. Lihat juga [kontur wajah Jinshi dan subtitle](references/patokan-jinshi.md).
+Skill untuk Codex yang membantu membuat video fun fact anime dalam bahasa Indonesia. Mulai dari [SKILL.md](SKILL.md).
+
+- [Jamuan Lishu, versi akhir](references/patokan-lishu.md) menjadi patokan ekspresi. Ikuti perubahan senyum ke ragu saat menoleh, cocokkan bentuk bibir dengan ujaran, lalu periksa geraknya dengan putar ulang dan pembesaran wajah.
+- [Guen dan Maomao](references/guen-maomao.md) memperlihatkan cara mengatur tatapan, badan, rambut, gestur dan giliran bicara.
+- [Bekas Luka Jinshi](references/patokan-jinshi.md) membahas kontur wajah panjang, struktur cerita dan subtitle.
 
 ## Pakai di Codex
 
@@ -14,7 +18,7 @@ Minta Codex memasang skill dari repo ini. Untuk instalasi manual, salin folder r
 
 ## Coba kodenya
 
-Node.js 20+ cukup untuk uji geometri dan gerakan. Untuk menggambar dengan Canvas, jalankan `npm install`. Ekspor subtitle animasi membutuhkan FFmpeg.
+Node.js 20+ cukup untuk uji geometri dan gerakan. Untuk menggambar dengan Canvas, jalankan `npm install`. Sinkronisasi dengan audio lokal dan ekspor subtitle animasi membutuhkan FFmpeg. Semua pengujian berjalan tanpa akun atau kunci API. Simpan kredensial dan respons layanan suara di luar repo.
 
 ```sh
 npm test

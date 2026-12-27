@@ -42,11 +42,21 @@ function audit(csv,fps,frames){
 function build(configFile,csvFile){
   assert(configFile,'Berikan review.json dan, jika ada, gerak.csv.')
   const dir=path.dirname(path.resolve(configFile))
-  const {actors,series='Uji karakter',audio='',fps,frames,views,marks}=JSON.parse(read(configFile))
+  const {actors,series='Uji karakter',audio='',fps,frames,views,marks,focus}=JSON.parse(read(configFile))
   assert(Number.isFinite(fps)&&fps>0&&Number.isSafeInteger(frames)&&frames>0,'Periksa fps dan frames.')
   assert(Array.isArray(actors)&&actors.length===2&&actors.every(nonempty),'Isi dua nama tokoh.')
   assert(Array.isArray(views)&&views.length&&views.every(v=>Array.isArray(v)&&v.length===2&&v.every(nonempty)),'Periksa views.')
   assert(Array.isArray(marks)&&marks.length,'Isi titik pemeriksaan.')
+  let controls=''
+  if(focus!==undefined){
+    assert(focus&&typeof focus==='object'&&!Array.isArray(focus),'Periksa focus.')
+    const {start,end,zoom=1.97,x=.5,y=.2}=focus
+    assert([start,end].every(Number.isSafeInteger)&&start>=0&&start<end&&end<=frames,'Rentang focus di luar video.')
+    assert([x,y,zoom].every(Number.isFinite)&&x>=0&&x<=1&&y>=0&&y<=1&&zoom>1&&zoom<=5,'Periksa x, y dan zoom.')
+    controls=`<div class="focus" data-start="${start}" data-end="${end}" data-zoom="${zoom}" data-x="${x}" data-y="${y}">
+      <button id="bagian" aria-pressed="false">Ulangi ekspresi · ${sec(start/fps)}–${sec(end/fps)} dtk</button>
+      <button id="close" aria-pressed="false">Perbesar wajah</button></div>`
+  }
   const links=views.map(([label,name])=>{
     assert(!/[\\/:]/.test(name)&&/\.mp4$/i.test(name),'Gunakan nama MP4 lokal saja.')
     const f=path.join(dir,name),stat=fs.statSync(f)
@@ -60,7 +70,7 @@ function build(configFile,csvFile){
   }).join('')
   const names=actors.map(escapeHtml)
   const values={series:escapeHtml(series),audio:escapeHtml(audio),title:names.join(' &amp; '),heading:names.join(' <em>&amp;</em> '),
-    fps,frames,last:frames-1,time:sec(frames/fps),src:links[0][1],marks:list,modes}
+    fps,frames,last:frames-1,time:sec(frames/fps),src:links[0][1],marks:list,modes,controls}
   const tpl=read(path.join(__dirname,'../assets/tinjau.html'))
   const html=tpl.replace(/\{\{([a-z]+)\}\}/g,(_,key)=>{assert(Object.hasOwn(values,key),key);return values[key]})
   const report=csvFile?audit(read(csvFile),fps,frames):null

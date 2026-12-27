@@ -4,11 +4,42 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 const {execFileSync}=require('node:child_process')
 const read=f=>JSON.parse(fs.readFileSync(f,'utf8').replace(/^\uFEFF/,''))
-const {min,max,round,exp,abs}=Math
+const {min,max,round,exp}=Math
+const clamp=x=>min(1,max(0,x))
+const smooth=x=>{const u=clamp(x);return u*u*(3-2*u)}
+
+// Optional cues are in final video frames, after any retiming of the recording.
+// Each cue contains the start of the rise, two hold points and the end of the fall.
+function articulation(cues,frames){
+  const channels=['bulat','lebar','rapat']
+  assert(cues&&typeof cues==='object'&&!Array.isArray(cues)&&Object.keys(cues).every(k=>channels.includes(k)),'Periksa pengaturan artikulasi.')
+  const curves=channels.map(key=>{
+    const track=new Float32Array(frames)
+    const marks=cues[key]===undefined?[]:cues[key]
+    assert(Array.isArray(marks),'Periksa penanda '+key)
+    for(const mark of marks){
+      assert(Array.isArray(mark)&&mark.length===4&&mark.every(Number.isSafeInteger),'Gunakan empat indeks frame untuk '+key)
+      const [a,b,c,d]=mark
+      assert(0<=a&&a<b&&b<=c&&c<d&&d<frames,'Urutan atau rentang frame salah untuk '+key)
+      for(let i=a;i<=d;i++)track[i]=max(track[i],smooth((i-a)/(b-a))*smooth((d-i)/(d-c)))
+    }
+    return track
+  })
+  const [rounding,stretch,closure]=curves
+  return (i,[open,rounded,jaw],wide,sealed)=>{
+    const seal=max(closure[i],smooth((sealed-.45)/.46))
+    const round=max(rounded*(1-stretch[i]),rounding[i])
+    const spread=max(wide*(1-rounding[i]),stretch[i])
+    const scale=(1-seal)/max(1,round+spread)
+    // Keep jaw motion independent even when the lips meet.
+    return [clamp(open)*(1-seal),round*scale,clamp(jaw),spread*scale,seal]
+  }
+}
 function generate(input){
   const dir=path.dirname(path.resolve(input))
-  const {audio,alignment,clock,fps=60,frames,offset=0,sourceFps=60}=read(input)
+  const {audio,alignment,clock,fps=60,frames,offset=0,sourceFps=60,artikulasi}=read(input)
   assert([fps,sourceFps].every(x=>Number.isFinite(x)&&x>0)&&Number.isSafeInteger(frames)&&frames>0&&Number.isFinite(offset),'Periksa fps, frames, sourceFps dan offset.')
+  const shape=artikulasi===undefined?null:articulation(artikulasi,frames)
   const resolve=f=>path.resolve(dir,f)
   const {characters:c,character_start_times_seconds:a,character_end_times_seconds:b}=read(resolve(alignment))
   assert([c,a,b].every(Array.isArray)&&c.length>0&&c.length===a.length&&a.length===b.length,'Data waktu huruf tidak lengkap.')
@@ -40,7 +71,7 @@ function generate(input){
   let start=0
   const raw=Array.from({length:frames},(_,i)=>{
     const t=i/fps,n=round((t+.024)*rate)
-    let energy=0,total=0,open=0,rounded=0,sealed=0
+    let energy=0,total=0,open=0,rounded=0,sealed=0,wide=0
     for(let j=max(0,n-263);j<min(n+280,wave.length/2);j+=2)energy+=(wave.readInt16LE(j*2)/32768)**2
     const gain=min(1,(energy/271)**.243*3.65)
     while(start<events.length&&events[start][0]<t-.65)start++
@@ -48,9 +79,12 @@ function generate(input){
       const [time,width,ch]=events[j],k=exp(-.5*((t-time)/width)**2)
       total+=k;open+=k*(({a:1,i:.37,e:.65,u:.55,o:.8})[ch]??.21)
       if('ou'.includes(ch))rounded+=k
+      if('ei'.includes(ch))wide+=k
       if('mbp'.includes(ch))sealed=max(sealed,k)
     }
-    return [min(1,open/max(.55,total)*1.36)*(1-sealed)*gain,rounded/max(total,.45)*gain]
+    const pair=[min(1,open/max(.55,total)*1.36)*(1-sealed)*gain,rounded/max(total,.45)*gain]
+    if(shape)pair.push(wide/max(total,.45)*gain,sealed)
+    return pair
   })
   function filter(i,sigma,channel){
     sigma*=fps/60
@@ -62,9 +96,13 @@ function generate(input){
     }
     return sum/wt
   }
-  return raw.map((_,i)=>[filter(i,2/3,0),filter(i,1,1),filter(i,2,0)])
+  return raw.map((row,i)=>{
+    const base=[filter(i,2/3,0),filter(i,1,1),filter(i,2,0)]
+    return shape?shape(i,base,filter(i,1,2),row[3]):base
+  })
 }
 module.exports=generate
+module.exports.articulation=articulation
 if(require.main===module){
  try{
   const [input,output]=process.argv.slice(2)

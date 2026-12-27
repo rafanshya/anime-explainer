@@ -1,6 +1,6 @@
 # Percakapan 2,5D seperti Guen dan Maomao
 
-Pakai acuan ini saat tokoh berbicara sambil menoleh. Pertahankan desain tokoh yang dipilih pengguna. Sesuaikan durasi, arah pandang dan gerak tubuh dengan rekaman dan posisi lawan bicara.
+Pakai acuan ini untuk gerak tubuh dan giliran bicara. Untuk proporsi saat menoleh, akting wajah dan artikulasi, ikuti [patokan akhir Lishu](patokan-lishu.md). Pertahankan desain tokoh yang dipilih pengguna. Sesuaikan durasi, arah pandang dan gerak tubuh dengan rekaman dan posisi lawan bicara.
 
 ## Temukan acuan
 

@@ -1,12 +1,12 @@
 {
   "name": "anime-explainer",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "private": true,
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "test": "node scripts/uji-anatomi.cjs && node scripts/uji-bidang.cjs && node scripts/uji-putar.cjs && node scripts/uji-profil.cjs && node scripts/uji-rahang.cjs"
+    "test": "node scripts/uji-anatomi.cjs && node scripts/uji-bidang.cjs && node scripts/uji-putar.cjs && node scripts/uji-profil.cjs && node scripts/uji-rahang.cjs && node scripts/uji-lishu.cjs"
   },
   "dependencies": {
     "@napi-rs/canvas": "1.2.1"

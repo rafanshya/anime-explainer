@@ -7,6 +7,9 @@ header{margin-bottom:24px}h1{overflow-wrap:anywhere}.bar{flex-wrap:wrap}.bar but
 h1{font:normal clamp(34px,4.1vw,60px)/1.12 Georgia,serif;letter-spacing:-1.6px;margin:12px 0}em{font-weight:400;color:var(--gold)}p{font-size:15px;line-height:1.58;color:#efdbd0;margin:9px 0 0}
 figure{margin:0;justify-self:end;width:min(100%,calc((100vh - 74px)*.5625));position:relative;border-radius:12px;overflow:hidden;box-shadow:0 25px 78px #0006,0 0 0 1px #f6cf885e;background:#0d090b}
 video{width:100%;display:block;aspect-ratio:9/16;cursor:pointer}
+.focus{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.focus button{flex:1 0 auto}
+.focus + small + .marks{max-height:min(244px,30vh);overflow:auto;scrollbar-color:#b99c7b transparent}
+video.close:not(:fullscreen){transform:scale(var(--zoom));transform-origin:var(--origin)}
 button,input{font:inherit;color:inherit;cursor:pointer}
 button{border:1px solid var(--rule);padding:9px 12px;background:#ffffff08;font-size:14px;font-weight:550;border-radius:8px}button:hover{background:#ffffff1c}button:focus-visible,video:focus-visible{outline:2px solid var(--gold);outline-offset:3px}button[aria-pressed=true],#play{background:var(--gold);color:#3c1b28;border-color:var(--gold)}
 section{width:100%;max-width:465px;min-width:0}
@@ -22,16 +25,38 @@ footer{font-size:13px;color:#d9b9b2;line-height:1.6}#play:disabled{opacity:.6}#f
 <main><figure><video playsinline preload="auto" src="{{src}}" aria-label="Uji gerak {{title}}" tabindex="0"></video></figure>
 <section><header><small>{{series}} &nbsp; · &nbsp; Uji gerak</small><h1>{{heading}}</h1><p>Perhatikan mata saat kepala mulai berputar, lalu ikuti garis pipi sampai ke dagu. {{audio}}</p></header>
 <div class="bar">{{modes}}</div>
-<div class="time"><output>0,00 dtk</output><span id="frame">Frame 1 / {{frames}}</span></div>
+<div class="time"><output>0,00 dtk</output><span id="frame">Indeks frame 0 / {{last}}</span></div>
 <input id="scrub" type="range" min="0" max="{{last}}" step="1" value="0" aria-label="Posisi frame">
 <div class="buttons"><button id="play">Putar</button><button id="prev">−1 frame</button><button id="next">+1 frame</button><button id="screen">Layar penuh</button></div>
 <div class="speeds"><span>Kecepatan</span><button data-rate=".25">0,25×</button><button data-rate=".5">0,5×</button><button data-rate="1" aria-pressed="true">1×</button></div>
+{{controls}}
 <small>Titik pemeriksaan</small><div class="marks">{{marks}}</div>
 <footer>Spasi untuk putar atau jeda. Pakai tombol ← dan → untuk melihat satu frame demi satu frame.<br><span id="res"></span> &nbsp; · &nbsp; {{fps}} fps &nbsp; · &nbsp; {{time}} detik</footer><p id="fail" hidden>Buka file HTML ini dari folder yang sama dengan semua video.</p></section></main>
 <script>
 const fps={{fps}},last={{last}}
 const el=s=>document.querySelector(s),v=el('video'),btn=el('#play'),slider=el('#scrub')
 let rate=1,index=0
+const focusBox=el('.focus'),repeat=el('#bagian'),zoom=el('#close')
+const start=focusBox?+focusBox.dataset.start:0,end=focusBox?+focusBox.dataset.end:last+1
+const active=()=>repeat?.getAttribute('aria-pressed')==='true'
+const outside=n=>n<start||n>=end
+function position(n){update(n);v.currentTime=(index+.23)/fps}
+if(focusBox){
+ const {x,y,zoom:scale}=focusBox.dataset
+ v.style.setProperty('--origin',(+x*100)+'% '+(+y*100)+'%')
+ v.style.setProperty('--zoom',scale)
+ repeat.onclick=()=>{
+  if(active()){repeat.setAttribute('aria-pressed','false');return}
+  repeat.setAttribute('aria-pressed','true')
+  position(start);v.play().catch(()=>{})
+ }
+ zoom.onclick=()=>{
+  const on=v.classList.toggle('close')
+  zoom.setAttribute('aria-pressed',String(on))
+  zoom.textContent=on?'Bingkai penuh':'Perbesar wajah'
+  if(on&&outside(index))seek(start)
+ }
+}
 function check(){
  el('#res').textContent=v.videoWidth+' × '+v.videoHeight
  const wrong=Math.abs(v.duration*fps-{{frames}})>1
@@ -40,11 +65,25 @@ function check(){
 }
 v.addEventListener('loadedmetadata',check)
 if(v.readyState)check()
-function update(n){index=Math.min(last,Math.max(0,n));slider.value=index;el('output').value=(index/fps).toFixed(2).replace('.',',')+' dtk';el('#frame').textContent='Frame '+(index+1)+' / {{frames}}'}
-function seek(n){v.pause();update(n);v.currentTime=(index+.23)/fps}
-function tick(){if(!v.paused&&!v.seeking)update(Math.floor(v.currentTime*fps+.0001));requestAnimationFrame(tick)}tick()
-function toggle(){if(!v.paused){v.pause();return}if(v.ended||index===last)v.currentTime=0;v.play().catch(()=>{})}
-btn.onclick=toggle;v.onclick=toggle;v.onplay=()=>btn.textContent='Jeda';v.onpause=()=>btn.textContent='Putar';v.onended=()=>update(last)
+function update(n){index=Math.min(last,Math.max(0,n));slider.value=index;el('output').value=(index/fps).toFixed(2).replace('.',',')+' dtk';el('#frame').textContent='Indeks frame '+index+' / '+last}
+function seek(n){
+ v.pause();position(n)
+ if(focusBox&&outside(index)){
+  repeat.setAttribute('aria-pressed','false')
+  if(v.classList.contains('close'))zoom.click()
+ }
+}
+function tick(){
+ if(!v.paused&&!v.seeking){
+  const n=Math.floor(v.currentTime*fps+.0001)
+  if(active()&&n>=end)position(start)
+  else update(n)
+ }
+ requestAnimationFrame(tick)
+}tick()
+function toggle(){if(!v.paused){v.pause();return}if(v.ended||index===last)position(active()?start:0);v.play().catch(()=>{})}
+btn.onclick=toggle;v.onclick=toggle;v.onplay=()=>btn.textContent='Jeda';v.onpause=()=>btn.textContent='Putar'
+v.onended=()=>{if(active()){position(start);v.play().catch(()=>{})}else update(last)}
 v.onerror=()=>{el('#fail').hidden=false;el('#fail').textContent='Gagal membuka video. Periksa nama file dan folder.'};slider.oninput=()=>seek(+slider.value);el('#prev').onclick=()=>seek(index-1);el('#next').onclick=()=>seek(index+1)
 el('#screen').onclick=()=>{if(v.requestFullscreen){v.controls=true;v.requestFullscreen().catch(()=>v.controls=false)}else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()}
 document.addEventListener('fullscreenchange',()=>v.controls=Boolean(document.fullscreenElement))
