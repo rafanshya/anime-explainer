@@ -5,7 +5,7 @@ module.exports=function proportions(m,o,b,slow){
  const H=(o.headUnit??(m?344:378))
  const unit=H/(m?344:378)
  const base=m?166:199
- const skullWidth=H*(m?.00261:.00227),aspect=H/(m?373:442)
+ const skullWidth=H*(m?.00261:.002175),aspect=H/(m?373:441)
  const neck=H*(m?.275:.293)
  const sw=H*(m?1.523:1.642)/(m?302:316),sh=H*(m?1.88:1.96)/(m?367:374)
  const {yaw,bank,nod}=o,sy=sin(yaw),cy=cos(yaw)

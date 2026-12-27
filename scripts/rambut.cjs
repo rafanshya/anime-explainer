@@ -7,7 +7,7 @@ module.exports=({c,loc,dot,grad,line,path,lerp,S,sat,ear})=>{
   const {theta,dir,a,p,sy:A,cy:B,sk}=pose
   const ink=m?'#0a1822':'#140e21',light=m?'#70ddcc':'#d790e3'
   const dark=m?'#122b33':'#25132f',glow=m?'#c2fded':'#ffd2ff'
-  const g0=m?['#477f79','#28524f','#102832','#18373a','#0a1c23']:['#6d447e','#492851','#2a1936','#26152e','#170f21']
+  const g0=m?['#477f79','#28524f','#102832','#18373a','#0a1c23']:['#745087','#442451','#271637','#211630','#140e20']
   // The tips and the roots see different accelerations. Values are
   // expressed along the local horizontal, before the head's roll.
   const [stiff,fringe,soft,free,tail,tip,knotX,pony]=o.spring.map(v=>dir*v)
@@ -61,7 +61,7 @@ module.exports=({c,loc,dot,grad,line,path,lerp,S,sat,ear})=>{
   if(back){
    // Knot and ribbons use the same artwork across the turn. Their pivot
    // travels backwards on the skull and stays behind the fringe.
-   let knot=-(m?109:130)*A+limit(knotX*.61,12),high=(m?-265:-259)+13*p+limit(o.vel*1.95,6)-108*dip+91*dip*dip
+   let knot=-(m?109:142)*A+limit(knotX*.61,12),high=(m?-265:-259)+13*p+limit(o.vel*1.95,6)-108*dip+91*dip*dip
    pose.pin('simpul',knot,high-26)
    loc(knot,high,dir,limit(-knotX*.007,.117)+wind(.013,3),()=>{
     if(m){
@@ -168,7 +168,7 @@ module.exports=({c,loc,dot,grad,line,path,lerp,S,sat,ear})=>{
    if(V<.0001)return
    loc(0,0,side,0,()=>{
     c.save()
-    if(!near){c.beginPath();c.rect(lerp(199,0,V),-330,310,384);c.clip()}
+    if(!near){if(m){c.beginPath();c.rect(lerp(199,0,V),-330,310,384);c.clip()}else c.globalAlpha*=V}
     let u=earX-10,f=(m?129:125)*B-(m?63:46)*offset
     let e=near?-A*30:0
     let contour=[[u,-3],[u-3,-35,u-18,-65,f,-103],[f-1,-153,f-24,-179,f-10,-198],[f+41,-264,e+168,-184,e+179,-101],[e+191,-11,earX+30,14,earX+18,35],[u+12,38],[u,-3]]
@@ -304,12 +304,12 @@ module.exports=({c,loc,dot,grad,line,path,lerp,S,sat,ear})=>{
     c.restore()
    }
   }else{
-   const part=144*A
+   const part=132*A
    // Crown, with sweeping tapered locks and a split hairline.
-   let left=-147*B-35*A,right=159+6*A
-   path([[left,-46],[left-11,-190,-107-42*A,-287,-19*A,-294],[138,-292,164,-216,right,-106-24*A],
-    [lerp(111,160,A),-140,part+28*B,-147,part,-122-5*A+hairLift*.84],
-    [part-63,-154,left+17,-127,left,-46]],grad(0,-285,-60,...g0),ink,1.7)
+   let left=-147*B-35*A,right=164-18*A+8*sin(2*theta)
+   path([[left,-46],[left-11,-190,-107-42*A,-287,-19*A,-294],[113-10*A,-292,right+33,-182,right,-89-13*A+hairLift*.77],
+    [lerp(111,146,A),-116+hairLift*.77,part+23*B,-125+hairLift*.8,part,-107-5*A+hairLift*.84],
+    [part-63,-137,left+17,-127,left,-46]],grad(0,-285,-60,...g0),ink,1.7)
    c.save();c.clip()
    for(let i=-4;i<=4;i++){
     let x=i*30*B+part*.84,base=part+19*i*B-5*abs(i)*A
@@ -327,15 +327,27 @@ module.exports=({c,loc,dot,grad,line,path,lerp,S,sat,ear})=>{
     }
    }
    c.restore()
+   // A tapered lock in front of the far temple replaces the square
+   // lower edge of the crown in profile.
+   if(a>10){
+    let fade=S((a-10)/32),q=limit(free*.56,14)
+    let end=[right-5+q*.64,-59+13*B+hairLift*.8+3*sin(t*3)]
+    let l=[[part-53,-264],[right+23,-249],[right+19,-140],end]
+    let r=[[part-53,-264],[right+6,-254],[right-14,-163],end]
+    c.save();c.globalAlpha*=fade
+    strand(l,r,4,.54,.81,-.041)
+    taper(bez(l,.45),[right+17,-129],[right+11+q*.8,-96],[end[0]+10+q*.37,end[1]+18],2.9,ink,'#ffe1fa89')
+    c.restore()
+   }
    for(let s of [1,-1]){
-    let near=s<0,V=near?1:1-S((a-17)/16)
+    let near=s<0,V=near?1:1-S((a-19)/43)
     if(V<.006)continue
     let tip=near?-72*B+43*A+.12*swing:72*B+163*A
     let outside=near?-184*B-94*A:187+15*A
     let middle=near?-141*B-8*A:155+19*A
     let start=part
     let inside=near?-92*B+73*A:96*B+159*A
-    let rootY=-123-7*A+hairLift*.89
+    let rootY=-108-7*A+hairLift*.89
     let row=[
      [[start,rootY],[inside*.97+.25*start,-177],[inside*1.25,-75],[tip,76]],
      [[start,rootY],[middle-.13*start,-230],[middle*1.08,3],[tip+s*14,108]],
@@ -352,11 +364,11 @@ module.exports=({c,loc,dot,grad,line,path,lerp,S,sat,ear})=>{
      row[4][3][0]=lerp(-181,-69,A)
     }else{
      for(let i=0;i<5;i++){
-       let l=row[i],sh=sin(min(1,a/48)*PI/2)
-       l[1][0]=lerp([73,121,153,163,167][i],182,sh)
-       l[2][0]=lerp([122,137,155,208,228][i],177,sh)
-       l[3][0]=lerp([72,86,104,136,181][i],151+i*4.1,sh)
-       l[3][1]=lerp(-119+i*4,l[3][1],V)
+       let l=row[i],sh=sin(min(1,a/58)*PI/2)
+       l[1][0]=lerp([73,121,153,163,167][i],164,sh)
+       l[2][0]=lerp([122,137,155,208,228][i],157,sh)
+       l[3][0]=lerp([72,86,104,136,181][i],146+i*3.5,sh)
+       l[3][1]=lerp(-87+i*3.5,l[3][1]+[3,6,-9,13,4][i],V)
      }
     }
     for(let i=0;i<5;i++){
@@ -365,20 +377,60 @@ module.exports=({c,loc,dot,grad,line,path,lerp,S,sat,ear})=>{
      q[3][0]+=drift;q[3][1]+=hairLift*.53+4*sin(3*t+i*1.8+dir*s)-bounce*(.86+i*.12)-drift*.27*s
      q[2][0]+=drift*.61;q[2][1]+=.23*abs(drift)
      q[1][0]+=limit(stiff*.56,5)*V
-     if(near){q[2][0]=min(q[2][0],sk.eye(-1).x-51);q[3][0]=min(q[3][0],sk.eye(-1).x-48)}
+     if(!near){q[3][0]+=3*V;q[2][0]-=11*(1-V)}else{q[2][0]=min(q[2][0],sk.eye(-1).x-51);q[3][0]=min(q[3][0],sk.eye(-1).x-48)}
      // Use the same world-space strand on both sides of a frontal turn.
      // The outer cheek constraint must not switch sign at zero yaw.
-     let share=S(a/26)
+     let share=S(a/32)
      let common=s*[92,111,130,150,181][i]+(i===4?90:108)*A+drift
      q[3][0]=lerp(common,q[3][0],share)
      let mid=s*[122,142,163,204,225][i]+A*123+drift*.48
      q[2][0]=lerp(mid,q[2][0],share)
+     // Curved temple locks bend inward near the end. Keep roots and tips
+     // on different response curves when the actor changes direction.
+     const sw=limit(.52*free+.23*tail+wind(1.9,i*2+4*s),13)
+     const reach=near?1:V
+     q[2][0]+=s*[5,15,20,21,8][i]*reach+limit(.17*fringe,5)
+     q[2][1]+=[12,4,-9,12,5][i]*reach
+     q[3][0]-=s*[9,8,10,14,6][i]*reach
+     q[3][0]+=sw*(.52+i*.065)*reach
+     q[3][1]+=[14,-6,12,18,7][i]*reach
+     if(near){
+       const push=o.clearTemple||0
+       q[3][0]-=(push*(18+i*2.5)+6)*S(a/17)
+       q[3][1]-=push*(18+2.3*i)*S(a/17)
+       q[2][0]-=11*push*S(a/17)
+       q[3][0]=min(q[3][0],sk.eye(-1).x-29)
+       q[2][0]=min(q[2][0],sk.eye(-1).x-52)
+     }else{
+       let drape=S((a-20)/30)
+       q[3][0]=lerp(q[3][0],sk.outline[3].at(-2)+1+i*3.15+sw*.23,drape)
+       q[2][0]=lerp(q[2][0],164+i*1.5,drape*.68)
+     }
     }
-    c.save();c.globalAlpha*=S(V/.49)
+    c.save();c.globalAlpha*=S(V/.43)
+    if(near||a<42){
+     c.save();if(!near)c.globalAlpha*=1-S((a-17)/25)
+     let x=row[0],e=x[3]
+     path([x[0],[...x[1],...x[2],...e],[e[0]-s*9,e[1]-13,x[2][0]-s*9,x[2][1]-12,x[1][0]*.18+x[0][0]*.82,x[0][1]+10]],
+       grad(0,-124,84,'#82334625','#96404531','#a8646322'));c.restore()
+    }
     for(let i=3;i>=0;i--){
-     let x=row[i],y=row[i+1],k=.567-.039*i
+     let x=row[i],y=row[i+1],k=.514-.032*i+.024*sin(2.3*i+theta)+.012*sin(t*3)+dip*.056
      let z=y.map((v,j)=>j<3?v:x[3])
-     strand(x,z,i,k,.79-i*.095,-.043)
+     strand(x,z,i,k,.95-i*.087,-.042)
+     // Broken specular streaks wrap around each lock, with a finer cool edge.
+     let L=(u,v)=>blend(bez(x,u),bez(z,u),v)
+     let h=k+.018*cos(i*1.42)
+     let hue=i<2?'#f7c0ff95':'#c98cf297'
+     taper(L(h-.053,.03),L(h-.002,.27),L(h+.02,.61),L(h-.013,.96),2.32*s,hue)
+     taper(L(.14,.35),L(.29,.38),L(.58,.39),L(.88,.48),1.1*s,'#b784b741')
+     taper(L(h+.13,.07),L(h+.06,.076),L(h,.095),L(h-.11,.12),1.02*s,'#ffd0fe8c')
+     if(i<3){
+       c.save();c.globalAlpha*=near?1:V
+       const q=x[3],d=limit(free*.62+sin(3*t+i)*2,16),dy=[9,18,5][i]
+       taper(bez(x,.49),[x[2][0]+s*4,x[2][1]+13],[q[0]+19*s+d*.52,q[1]-31],[q[0]-9*s+d*.7,q[1]+dy],3.5*s,ink,'#dbadeb7d')
+       c.restore()
+     }
     }
     for(let i of [0,2]){
       let v=row[i],tip=v[3]
@@ -386,17 +438,17 @@ module.exports=({c,loc,dot,grad,line,path,lerp,S,sat,ear})=>{
       path([q,[...bez(v,.85),tip[0]+s*3,tip[1]-5,tip[0]-s*3,tip[1]+7],[tip[0]+s*8,tip[1]-3,...bez(v,.9),q[0],q[1]]],ink+'bc')
     }
     // Fine short hairs sweep out of the central part over the hairline.
-    c.save();c.globalAlpha*=1-S((a-17)/57)
+    c.save();c.globalAlpha*=(1-S((a-17)/57))*(1-S(dip/.11))
     for(let i=0;i<5;i++){
-     let x=start+s*(i*7+1+sin(2*i+s*dir)),y=rootY-i*2.45+2.2+2*sin(2.5*i+s*dir),dl=limit(.22*fringe+wind(1.5,i),6)
-     path([[x+10*s,y-14],[x+s*7,y-9,x+dl+4*s,y+(i%2)*2],[x+3*s+dl,y-8,x+2*s,y-15]],i%2?g0[2]:ink)
+     let x=start+s*(i*6+1+sin(2*i+s*dir)),y=rootY-i*2.45-2.8+2*sin(2.5*i+s*dir),dl=limit(.22*fringe+wind(1.5,i),6)
+     path([[x+10*s,y-14],[x+s*7,y-9,x+dl+4*s,y+(i%2)*2-2],[x+3*s+dl,y-8,x+2*s,y-15]],i%2?g0[2]:ink)
     }
     c.restore()
     let r=row[0],ee=r[3],b=limit(free,26)
     let wis=limit(.69*free+wind(4.9,s*dir+2),22)
     let anchor=bez(row[0],.32)
-    let onEye=near?min(ee[0]+7+wis,sk.eye(-1).x-42):ee[0]+wis-5
-    let tipY=ee[1]+20+wis*.29
+    let onEye=near?min(ee[0]+5+wis,sk.eye(-1).x-33):ee[0]+wis-5
+    let tipY=ee[1]+15+wis*.25; if(!near)c.globalAlpha*=1-S((a-21)/16)
     taper(anchor,[r[2][0]+3*s,-95],[onEye+17*s,47],[onEye-6*s,tipY],-s*5,ink,light+'72')
     taper(bez(row[2],.48),[row[2][2][0]+s*8,-41],[row[2][3][0]+wis,67],[row[2][3][0]+wis-6*s,ee[1]+29],-s*3.4,ink,light+'48')
     c.save();c.globalAlpha*=S(a/16)

@@ -63,10 +63,18 @@ function sample(seq,d,opts={}){
  }
  const {elapsed=d,duration=1,amplitude=[],report,...options}=opts
  const t=elapsed,u=sat(d/duration),vo=amplitude
- function flap(...ats){let b=0;for(let a of ats)b=max(b,S((d-a+.068)/.07)*(1-S((d-a-.016)/.108)));return b}
- const {from=0,to=0,turn=.25,tilt=0,pop=0,blinks=[.69,2.57],focus=0,voice=0,weight=1,leaning=0,...o}=options
+ function flap(...ats){
+  let b=0
+  for(let a of ats){
+    const dur=.96+.12*sin(a*7.91)
+    let v=(d-a)/dur
+    b=max(b,S((v+.065)/.068)*(1-S((v-.022)/.132)))
+  }
+  return b
+ }
+ const {id='j',from=0,to=0,turn=.25,tilt=0,pop=0,blinks=[.69,2.57],focus=0,voice=0,weight=1,leaning=0,...o}=options
  const g=joints(seq,d)
- const come=S((d-turn+.14)/.175)
+ const come=S((d-turn+.17)/.154)
  let base=seq[0][1]*deg
  const breath=sin(t*2.11+.42),reach=o.arm||0
  let axis=g.torso-.55*base
@@ -75,12 +83,19 @@ function sample(seq,d,opts={}){
  const lean=.043*g.torso+.91*leaning+.445*g.bank+.012*breath+(o.handSide||-1)*.029*reach
  let gesture=d,accent=o.accent||0
  let w=round(t*60)
- let tone=voice*sat((.4*(vo[w]||0)+.3*(vo[w-2]||0)+.3*(vo[w+2]||0))*(.78+.22*sin(t*29.12)))
+ // Smooth speech energy through the pauses, preserving the consonant attacks.
+ let volume=0
+ for(let i=-4;i<=4;i++)volume+=(5-abs(i))*(vo[w+i]||0)/25
+ const tone=voice*sat(volume*(.84+.16*sin(t*29.12)))
+ let attention=.73*mix(from,to,come)+.46*g.gaze+.016*sin(t*3.7)+.83*(o.glance||0)
+ if(id==='j'){
+   attention+=.048*(S((d-.96)/.079)-S((d-1.27)/.115))-.055*S((d-2.21)/.10)
+ }
  let elevation=o.elevation==null?undefined:o.elevation+.035*g.drop+g.arc*.48
  return {dx:pop*9*(1-E(d/.4))+bodyX,dy:pop*23*(1-E(d/.41))+bodyY,pose:{
    scar:0,...o,manualPitch:elevation,gestureTime:gesture,accent,arc:g.arc,shift:g.shift,drape:g.drape,hem:g.hem,fabric:g.fabric,yaw:g.yaw,torso:g.torso,lag:g.lag,lean,flow:g.curls,report,spring:g.spring,hips:g.waist,bank:g.bank,vel:g.speed,
    tilt:.52*tilt-.008*g.yaw+.018*sin(t*1.9)+g.tilt,
-   look:min(1,max(-1,.59*mix(from,to,come)+.53*g.gaze+.024*sin(t*3.7)+.81*(o.glance||0))),
+   look:min(1,max(-1,attention)),
    blink:max(o.squint||0,flap(...blinks)),talk:tone,focus,nod:.65*(o.nod||0)+.33*g.drop
  }}
 }

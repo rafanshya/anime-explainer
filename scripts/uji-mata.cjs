@@ -23,11 +23,11 @@ const base=path.resolve(process.argv[2]||'Art')
  let out=['tokoh,sudut,jumlah_iris_digambar,diameter_panjang,diameter_pendek']
  for(let who of ['m','j']){
    let a=[],ref
-   for(let deg of [0,1,-1,15,-15,30,-30,39,-39,45,-45,51,-51,60,-60,75,-75,89,-89,90,-90]){
+   for(let deg of [0,1,-1,15,-15,30,-30,39,-39,45,-45,49,-49,51,-51,55,-55,57,-57,58,-58,60,-60,75,-75,89,-89,90,-90]){
     let yaw=deg*Math.PI/180
     marks=[];c.clearRect(0,0,576,1024)
     act(who,288,367,1,.8,{yaw,tilt:.166*Math.sin(yaw),torso:.51*yaw,hips:.24*yaw,look:.7*Math.sin(yaw)})
-    assert.equal(marks.length,Math.abs(deg)<50?2:1)
+    assert.equal(marks.length,Math.abs(deg)<(who==='m'?50:58)?2:1)
     ref??=marks[0]
     let diff=Math.max(...marks[0].map((k,i)=>Math.abs(k-ref[i])))*2
     assert(diff<.002,'Iris scale changed at '+deg+' by '+diff)

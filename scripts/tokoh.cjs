@@ -15,20 +15,22 @@ module.exports=function actorKit(c,art){
  }
  const line=(pts,col,w)=>path(pts,null,col,w)
  // Eye coordinates run from inner to outer corner. The upper lid follows the iris late.
+ const detail=require('./ekspresi.cjs')({c,loc,path,line,dot,grad})
  function eye(m,s,o){
+ if(!m)return detail.eye(s,o)
  const {look,pitch,smile,shock,worry,blink,side,focus,shy,flat=0}=o
  const ink=m?'#211729':'#2d1828',rim=m?'#693b3a':'#773c3a',semi='#9b5a4895'
- const w=m?37.8:34.1
+ const w=m?37.8:36.2
  let narrow=sat(flat),joy=sat(o.joy||0)
  let q=1-sat(blink),widen=sat(shock)
- const H=(m?27.7:12.1)*(1-.09*smile-.13*focus+.13*widen)
+ const H=(m?27.7:11.2)*(1-.09*smile-.13*focus+.13*widen)
  const h=H*(1-.54*narrow)*(1-.10*o.profile),top=-h*.97+.5*pitch
- const base=(m?24:11.8)*(1-.16*o.profile)+widen*(m?1.7:1.1)-.8*smile
+ const base=(m?24:10.7)*(1-.16*o.profile)+widen*(m?1.7:1.1)-.8*smile
  const lidcurve=(m?1:0)+worry*3-focus*3-shock*1.5
  let center=0
- loc(center,0,s*o.foreshorten,-s*((m?.011:.05)+.044*focus-.05*worry),()=>{
+ loc(center,0,s*o.foreshorten,-s*((m?.011:.075)+.044*focus-.05*worry),()=>{
  let cy=(m?0:-.35)+pitch*(m?5.2:3.1)+2.3*narrow
- let cx=-1.4+look*(m?9.9:8.7)*s-o.profile*(m?3.2:4.2),rt=(m?25.45:14.8)
+ let cx=-1.4+look*(m?9.9:8.7)*s-o.profile*(m?3.2:7.5)+(s>0&&!m?-4.8*S((o.profile-.08)/.37):0),rt=(m?25.45:14.8)
  const close=(m?12:6)-joy*22
  const inside=lerp(3,m?6:4,q),outside=lerp(-1,lidcurve-3,q)
  const H1=lerp(close,top-11+7*narrow-(m?4:-2),q)
@@ -40,6 +42,8 @@ module.exports=function actorKit(c,art){
   c.save()
   path([...L,[C2,B1,C1,B2,-w,inside]],grad(0,top,base,'#b99ca9','#fffafb','#fffdf8'));c.clip()
   loc(cx,cy,rt/o.foreshorten,0,()=>{
+   // Keep the globe aligned to the skull while the eyelid flexes.
+
    dot(0,0,1,1.082,'#1e1934')
    dot(0,0,.905,1.002,grad(0,-1,.98,...(m?['#12152f','#26204e','#59419a','#7c91df','#70d9ee']:['#170e28','#392042','#794468','#d674ae'])))
    for(let i=0;i<17;i++){
@@ -60,9 +64,9 @@ module.exports=function actorKit(c,art){
  if(m&&q>.25)path([[w-11,outside-6],[w-1,outside-9,w+2,outside-12],[w+1,outside-6,w-4,outside-3]],ink)
  let crease=lerp(-5,top,q*.84+.14)-8
  line([[-w*.7,crease+7],[-w*.18,crease-8,w*.54,crease+1]],semi,1.32)
- let br=(m?-43:-30)-shock*6+focus*3+5*narrow
+ let br=(m?-43:-31)-shock*6+focus*3+5*narrow
  let a=br+focus*7-worry*8-(s*o.dir<0?shy*4:0),b=br-6*focus+10*worry+narrow*2
- path([[-35,a],[-12,br-7,22,b-10,41,b],[22,b-6,-6,br-2,-31,a+(m?2.65:3.55)]],m?'#363034':'#392431')
+ path([[-35,a],[-12,br-7,22,b-10,41,b-3],[22,b-4,-6,br-1,-31,a+(m?2.65:4.4)]],m?'#363034':'#392431')
  if(shy>.12){c.save();c.globalAlpha*=shy;for(let i=0;i<5;i++)line([[10+i*6,31],[7+i*6,37]],'#be53416f',1.28);c.restore()}
  },1)
  }
@@ -245,7 +249,7 @@ module.exports=function actorKit(c,art){
    for(let i=0;i<=n;i++){
     let u=amount*i/n,[x,y]=mark(sk,dir,o,u)
     let w=sin(PI*i/n)**.65*(1+.17*sin(u*16)+.07*sin(u*54))
-    let relief=o.recent||0,thick=3.05+relief*1.1
+    let relief=o.recent||0,thick=2.85+relief*1.1
     dark.push([x,y-thick*w]);edge.unshift([x-dir*1.1*w,y+thick*.62*w])
     light.push([x-dir*1.3*w,y+thick*.66*w]);shine.unshift([x-dir*1.7*w,y+(thick*.66+1.9)*w])
    }
@@ -262,7 +266,7 @@ module.exports=function actorKit(c,art){
   const {a,theta,p,sy,cy,dir,sk}=pose
   const {smile,shy,shock,worry,talk,blink,flat=0}=o
   const {yN,yM,yC,outline}=sk
-  const skin=m?['#e19d86','#f6cbb4','#fbd6c0','#f7ccb6']:['#cb8e84','#edc1b3','#efc7ba','#e9bcae']
+  const skin=m?['#e19d86','#f6cbb4','#fbd6c0','#f7ccb6']:['#dc9e8e','#f4cbb7','#f8d5c2','#efbca9']
   const ink=m?'#663e3e':'#593237',shade=m?'#dc987e':'#be8076'
   const X=sk.chin,br=sk.bridge,N=sk.nose
   const A=sy,B=cy,f=S((a-32)/28)
@@ -270,10 +274,27 @@ module.exports=function actorKit(c,art){
   let Ychin=yC
   path(outline,grad(0,-95,Ychin,...skin),ink,2.35)
   c.save();c.clip()
+  if(!m){
+    let v=sk.eye(-1),u=sk.eye(1),hx=135*A,hy=-103-6*A+111*dip
+    let light=c.createRadialGradient(v.x+15,v.y+28,2,v.x+22,v.y+21,142)
+    light.addColorStop(0,'#fff5dc55');light.addColorStop(1,'#ffecc900')
+    c.fillStyle=light;c.fillRect(-180,-120,350,340)
+    // Cel shadow draped over the forehead and temple.
+    const e=v.x-45,root=hx-15
+    path([[-220,-230],[220,-230],[185,20],[hx+69,hy+28],[hx+49,hy+9,hx+18,hy+10,hx+3,hy+17],
+     [hx+9,hy+11],[root-17,hy+10,root-48,hy+5,e+8,v.y-45],[e-3,v.y-13,e+1,v.y+23,e+16,v.y+66],
+     [e+3,v.y+54],[e-14,v.y+23,e-20,v.y-5,e-21,v.y-30],[e-24,v.y+22],[e-29,v.y+38,e-27,v.y+62,e-18,v.y+86],
+     [e-42,v.y+57,e-55,v.y+34,e-50,v.y-12],[-200,57]],grad(0,-102,66,'#994a5066','#a5505451','#be665446'))
+    const edge=sk.outline
+    c.save();c.globalAlpha=.46
+    line([edge[2].slice(-2),...edge.slice(3,13)],'#fff6d5',4.2)
+    c.restore()
+  }else{
   c.save();c.translate(0,Z*dip)
   let sc=(m?-70:-112)-dip*22
   path([[-185,-201],[204,-201],[197,23],[144,-27],[111,sc+20],[91,sc+13,48,sc+10,19,sc+14],[9,sc+23],[6,sc+9],[-31,sc+13],[-50,sc+12],[-113,sc+27],[-145,21],[-171,69]],m?'#9b443f5a':'#8b454840')
   c.restore()
+  }
   // Wrap light over the cheekbone, follow the rounded mandible, and separate
   // the submental plane from the side of the face on an upshot.
   const [jx,jy]=sk.jaw,ex0=sk.eye(-1),E=sk.ear
@@ -303,15 +324,25 @@ module.exports=function actorKit(c,art){
      [X+w+38,yC+40],[jx-35,yC+53]],grad(0,jy,yC+10,m?'#b76f6186':'#a4575593',m?'#d99476cd':'#c78577ca'));c.restore()
   }
   c.save()
-  c.globalAlpha=.07+.39*A
+  c.globalAlpha=m?.07+.39*A:.09+.52*A
   line([[jx+3,jy-3],[jx+22,jy+17,X-35,yC-13,X-16,yC-7]],m?'#fff1d2':'#ffe5d5',2.8)
   c.restore()
   for(let s of [-1,1]){
    let ex=sk.eye(s),v=ex.x
-   if(s>0&&a>=50)continue
+   if(!ex.visible)continue
    c.save()
-   const foreshorten=ex.w
-   if(s>0)c.globalAlpha*=1-S((a-42)/8)
+   let foreshorten=ex.w
+   if(!m&&s>0){
+     // Both endpoints ride along their visible portions of the orbit.
+     // Only the nose and the outer contour are allowed to hide the lid.
+     const near=ex.x-37.5*ex.w,far=ex.x+37.5*ex.w
+     let rim=sk.outline[3].at(-2),t=S((a-25)/17)
+     const inner=lerp(near,max(near,br+5+18*S((a-34)/23)),t)
+     const outer=lerp(far,min(far,rim-3+11*S((a-41)/14)),t)
+     foreshorten=max(.051,(outer-inner)/75)
+     v=(inner+outer)*.5+9*S((a-43)/13)
+     c.globalAlpha*=ex.alpha*(1-S((a-49)/8))
+   }else if(s>0)c.globalAlpha*=ex.alpha??(1-S((a-42)/8))
    // The lid follows its socket. Keep iris scale stable and let the lid
    // clip its edges. Keep the head locally level through the turn.
    if(!m){
@@ -322,24 +353,13 @@ module.exports=function actorKit(c,art){
    let cheek=c.createRadialGradient(v,ex.y+35,0,v,ex.y+35,50)
    cheek.addColorStop(0,'#ed7971');cheek.addColorStop(1,'#e8636900')
    c.save();c.globalAlpha=(s>0?1-S((a-6)/23):1)*(.088+shy*.43);dot(v,ex.y+32,62,35,cheek);c.restore()
-   loc(v,ex.y,1,ex.slant,()=>eye(m,s,{...o,look:dir*o.look,side:0,profile:p,dir,foreshorten}))
+   loc(v,ex.y,1,ex.slant,()=>eye(m,s,{...o,look:dir*o.look,side:0,profile:p,dir,foreshorten,slant:ex.slant}))
    c.restore()
   }
   let nx=N,nSide=dir<0?(-1+2*S(a/36)):1
   c.save();c.translate(0,0)
   if(!m){
-   c.save();c.globalAlpha=1-.85*f;let g=grad(0,6,yN+8,'#cb8a85','#aa6965')
-   let shadow=nSide
-   for(let side of [-1,1]){
-    const alpha=(1+side*shadow)*.5
-    if(alpha<.001)continue
-    let nSide=side
-    c.save();c.globalAlpha*=alpha
-   path([[br-5*nSide,sk.bridgeY+2],[br-nSide,sk.bridgeY+26,nx-21*nSide,yN-21,nx-18*nSide,yN-11],[nx-16*nSide,yN-5,nx-4*nSide,yN+6,nx,yN+8],[nx-5*nSide,yN-11,br+3*nSide,sk.bridgeY+21,br-5*nSide,sk.bridgeY+2]],g)
-   line([[br-4*nSide,sk.bridgeY+1],[br+nSide,sk.bridgeY+25,nx-9*nSide,yN-11,nx-4*nSide,yN-3]],'#71373797',1.5)
-   line([[br+2*nSide,sk.bridgeY+12],[br+4*nSide,sk.bridgeY+27,nx-4*nSide,yN-12,nx,yN-7]],'#fff1de',2.6);c.restore()
-   }
-   c.restore()
+    detail.nose(sk,o,pose)
   }else{
    for(let i=0;i<13;i++){
     let x=((i*37%69-39)*dir)*(.97-.25*A)+br-14*A,y=sk.bridgeY+18+(i*17%21)-6*sin(i)
@@ -348,14 +368,27 @@ module.exports=function actorKit(c,art){
    path([[nx-nSide,yN-12],[nx-11*nSide,yN-2,nx-11*nSide,yN+1,nx+nSide,yN+4]],shade)
    line([[nx+3*nSide,yN-9],[nx+4*nSide,yN]],'#fff8e9',1.8)
   }
-  c.save();c.globalAlpha=1-f
+  if(m){c.save();c.globalAlpha=1-f
   line([[nx-4*nSide,yN-6],[nx-1,yN+1,nx,yN+5]],ink,1.7);c.restore()
   if(a>8){c.save();c.globalAlpha=S((a-8)/57)
    line([[nx-14-14*A,yN+8],[nx-10-15*A,yN+7,nx-8-14*A,yN+10]],ink,1.54);c.restore()}
+  }
   c.restore()
-  if(!m)scar(sk,dir,o,a)
+  if(!m){
+    scar(sk,dir,o,a)
+    if(o.gesture==='cheek'&&o.arm>.60){
+      const [x,y]=mark(sk,dir,o,o.touch??.82),contact=S((o.arm-.60)/.40)
+      const sh=c.createRadialGradient(x+1,y+12,3,x-1,y+10,28)
+      sh.addColorStop(0,'#7134345e');sh.addColorStop(1,'#93463800')
+      c.save();c.globalAlpha*=contact
+      dot(x-6,y+11,34,28,sh)
+      line([[x-13,y+9],[x+3,y-1,x+9,y+10]],'#b46c593e',2.2)
+      c.restore()
+    }
+  }
   let mx=sk.lips
-  loc(mx,yM-(m?95:131),1-p*(m?.23:.31),0,()=>mouth(m,{...o,side:0}),1)
+  if(m)loc(mx,yM-95,1-p*.23,0,()=>mouth(m,{...o,side:0}),1)
+  else loc(mx-1.8*p,yM,1-p*.23,-.035*p,()=>detail.mouth(o,p),1)
   c.restore()
  }
  function ear(m,x,y,z,sign){
@@ -382,6 +415,12 @@ module.exports=function actorKit(c,art){
   const m=id==='m',im=art[id],p=m?0:1.92
   const o={yaw:0,torso:0,sway:0,focus:0,blink:0,pitch:0,look:0,tilt:0,smile:0,worry:0,shock:0,talk:0,shy:0,nod:0,lag:0,arm:0,handSide:-1,lean:0,gesture:'open',...opts}
   let b=sin(t*2.13+p),slow=sin(t*1.38+p)
+  if(!m){
+    const contact=o.gesture==='cheek'?S((o.arm-.58)/.42):0
+    o.tilt+=.012*slow+.019*contact-.014*o.worry
+    o.shift=(o.shift||0)-2.5*contact
+    o.clearTemple=max(o.clearTemple||0,.91*contact)
+  }
   let {yaw}=o,pins={}
   o.hips??=o.torso*.47;o.bank??=0;o.vel??=0;o.spring??=Array(9).fill(0);o.time=t
   const model=proportions(m,o,b,slow)
@@ -460,7 +499,7 @@ module.exports=function actorKit(c,art){
    let cheek=face(sign*135*B+61*A,8,60)
    let suffix=sign*dir<0?'L':'R'
    pins['pipi'+suffix]=cheek
-   if(sign<0||pose.a<50)pins['mata'+suffix]=face(sk.eye(sign).x,sk.eye(sign).y,0,true)
+   if(sk.eye(sign).visible)pins['mata'+suffix]=face(sk.eye(sign).x,sk.eye(sign).y,0,true)
   }
   if(!m){
     for(let [tag,K] of [['ujung',0],['luka',.51],['bawah',1]])pins[tag]=face(...mark(sk,dir,o,K),0,true)

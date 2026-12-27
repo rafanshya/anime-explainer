@@ -92,6 +92,7 @@ module.exports=function planes(m,theta,model){
   }
   rings.push(line)
  }
+ if(!m)return require("./profil.cjs")(theta,model,sk,project,pivot,rings,turn)
  return {...sk,project,pivot,rings,eye,ear:E,earY:EY,earFar,chin:chin[0],yC:chin[1],jaw,neckAnchor:[E-7,EY+31],
    nose:nose[0],yN:nose[1],lips:lip[0],yM:lip[1],bridge:bridge[0],bridgeY:bridge[1],outline:contour,
    forehead:project(0,-133,120),crown:project(0,m?-207:-243,-14),rear:project(0,-69,-204),angle:turn}

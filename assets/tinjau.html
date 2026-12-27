@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{title}} · Uji gerak</title>
+<style>
+:root{font-family:"Segoe UI",Arial,sans-serif;background:#20121c;color:#fff7e9;--gold:#f0c883;--rule:#86625375;--ink:#412130}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 72% 0,#502339 0,#311928 42%,#150f16 93%);min-height:100vh}main{width:min(1050px,94%);margin:auto;display:grid;grid-template-columns: 1fr 1fr;align-items:center;min-height:100vh;gap:clamp(30px,5vw,76px);padding:23px 0}
+header{margin-bottom:24px}h1{overflow-wrap:anywhere}.bar{flex-wrap:wrap}.bar button{min-width:90px}.marks b{white-space:nowrap}small{color:var(--gold);font-weight:600;letter-spacing:2.4px;text-transform:uppercase;font-size:11px}
+h1{font:normal clamp(34px,4.1vw,60px)/1.12 Georgia,serif;letter-spacing:-1.6px;margin:12px 0}em{font-weight:400;color:var(--gold)}p{font-size:15px;line-height:1.58;color:#efdbd0;margin:9px 0 0}
+figure{margin:0;justify-self:end;width:min(100%,calc((100vh - 74px)*.5625));position:relative;border-radius:12px;overflow:hidden;box-shadow:0 25px 78px #0006,0 0 0 1px #f6cf885e;background:#0d090b}
+video{width:100%;display:block;aspect-ratio:9/16;cursor:pointer}
+button,input{font:inherit;color:inherit;cursor:pointer}
+button{border:1px solid var(--rule);padding:9px 12px;background:#ffffff08;font-size:14px;font-weight:550;border-radius:8px}button:hover{background:#ffffff1c}button:focus-visible,video:focus-visible{outline:2px solid var(--gold);outline-offset:3px}button[aria-pressed=true],#play{background:var(--gold);color:#3c1b28;border-color:var(--gold)}
+section{width:100%;max-width:465px;min-width:0}
+.bar,.time,.buttons,.marks button,.speeds{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.bar{padding-block:4px 12px}.bar button{flex:1;padding:11px 7px}
+.time{font-size:14px;font-variant-numeric:tabular-nums;margin-top:12px;color:#edd9cd}output{font-weight:bold;color:var(--gold)}
+input[type=range]{width:100%;accent-color:var(--gold);margin:12px 0 17px;display:block}
+#play{flex:1;min-width:76px}.buttons{gap:8px}.buttons button{padding:10px 12px}.speeds{justify-content:flex-start;gap:7px;margin:12px 0 23px}.speeds span{font-size:13px;flex:1;color:#e1bfaa}.speeds button{padding:6px 14px;font-variant-numeric:tabular-nums}
+.marks{margin:10px 0 12px}.marks button{width:100%;border-radius:0;background:none;border:none;border-top:1px solid var(--rule);font-size:15px;font-weight:400;padding:13px 2px;text-align:left}.marks button:hover{color:var(--gold)}.marks button:last-child{border-bottom:1px solid var(--rule)}.marks b{color:var(--gold);font-size:14px;font-weight:400;font-variant-numeric:tabular-nums}
+footer{font-size:13px;color:#d9b9b2;line-height:1.6}#play:disabled{opacity:.6}#fail{color:var(--gold)}
+@media(max-width:780px){main{display:flex;flex-direction:column;gap:16px;padding:16px 0 26px;max-width:490px}figure{width:min(100%,34vh)}section{display:flex;flex-direction:column}header{order:4;margin:18px 0}h1{font-size:34px}footer{order:5}.time{margin-top:2px}.bar button,.buttons button{font-size:13px}.buttons button{padding-inline:9px}.speeds{margin-bottom:18px}figure:fullscreen{width:auto;height:100%}figure:fullscreen video{height:100%;width:auto}}
+</style></head><body>
+<main><figure><video playsinline preload="auto" src="{{src}}" aria-label="Uji gerak {{title}}" tabindex="0"></video></figure>
+<section><header><small>{{series}} &nbsp; · &nbsp; Uji gerak</small><h1>{{heading}}</h1><p>Perhatikan mata saat kepala mulai berputar, lalu ikuti garis pipi sampai ke dagu. {{audio}}</p></header>
+<div class="bar">{{modes}}</div>
+<div class="time"><output>0,00 dtk</output><span id="frame">Frame 1 / {{frames}}</span></div>
+<input id="scrub" type="range" min="0" max="{{last}}" step="1" value="0" aria-label="Posisi frame">
+<div class="buttons"><button id="play">Putar</button><button id="prev">−1 frame</button><button id="next">+1 frame</button><button id="screen">Layar penuh</button></div>
+<div class="speeds"><span>Kecepatan</span><button data-rate=".25">0,25×</button><button data-rate=".5">0,5×</button><button data-rate="1" aria-pressed="true">1×</button></div>
+<small>Titik pemeriksaan</small><div class="marks">{{marks}}</div>
+<footer>Spasi untuk putar atau jeda. Pakai tombol ← dan → untuk melihat satu frame demi satu frame.<br><span id="res"></span> &nbsp; · &nbsp; {{fps}} fps &nbsp; · &nbsp; {{time}} detik</footer><p id="fail" hidden>Buka file HTML ini dari folder yang sama dengan semua video.</p></section></main>
+<script>
+const fps={{fps}},last={{last}}
+const el=s=>document.querySelector(s),v=el('video'),btn=el('#play'),slider=el('#scrub')
+let rate=1,index=0
+function check(){
+ el('#res').textContent=v.videoWidth+' × '+v.videoHeight
+ const wrong=Math.abs(v.duration*fps-{{frames}})>1
+ el('#fail').hidden=!wrong
+ if(wrong)el('#fail').textContent='Durasi video berbeda dari data gerak. Periksa jumlah frame.'
+}
+v.addEventListener('loadedmetadata',check)
+if(v.readyState)check()
+function update(n){index=Math.min(last,Math.max(0,n));slider.value=index;el('output').value=(index/fps).toFixed(2).replace('.',',')+' dtk';el('#frame').textContent='Frame '+(index+1)+' / {{frames}}'}
+function seek(n){v.pause();update(n);v.currentTime=(index+.23)/fps}
+function tick(){if(!v.paused&&!v.seeking)update(Math.floor(v.currentTime*fps+.0001));requestAnimationFrame(tick)}tick()
+function toggle(){if(!v.paused){v.pause();return}if(v.ended||index===last)v.currentTime=0;v.play().catch(()=>{})}
+btn.onclick=toggle;v.onclick=toggle;v.onplay=()=>btn.textContent='Jeda';v.onpause=()=>btn.textContent='Putar';v.onended=()=>update(last)
+v.onerror=()=>{el('#fail').hidden=false;el('#fail').textContent='Gagal membuka video. Periksa nama file dan folder.'};slider.oninput=()=>seek(+slider.value);el('#prev').onclick=()=>seek(index-1);el('#next').onclick=()=>seek(index+1)
+el('#screen').onclick=()=>{if(v.requestFullscreen){v.controls=true;v.requestFullscreen().catch(()=>v.controls=false)}else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()}
+document.addEventListener('fullscreenchange',()=>v.controls=Boolean(document.fullscreenElement))
+function select(k,b){document.querySelectorAll(k).forEach(e=>e.setAttribute('aria-pressed',String(e===b)))}
+document.querySelectorAll('[data-pos]').forEach(b=>b.onclick=()=>seek(+b.dataset.pos))
+document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{rate=+b.dataset.rate;v.playbackRate=rate;select('[data-rate]',b)})
+document.querySelectorAll('[data-file]').forEach(b=>b.onclick=()=>{
+ if(b.getAttribute('aria-pressed')==='true')return
+ let playing=!v.paused,n=index;v.pause();select('[data-file]',b)
+ v.onloadedmetadata=()=>{v.playbackRate=rate;seek(n);if(playing)toggle()}
+ v.src=b.dataset.file
+})
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();seek(index+(e.key==='ArrowRight'?1:-1))}if(e.code==='Space'){e.preventDefault();toggle()}})
+</script></body></html>

@@ -1,6 +1,6 @@
 ---
 name: anime-explainer
-description: Buat video fun fact dan penjelasan anime vertikal bergaya ilustrasi 2.5D, dengan pertanyaan tentang tokoh, diagram relasi, metafora 3D, ilustrasi karakter berlapis, narasi dan subtitle pendek. Gunakan untuk bedah strategi, motif atau teori karakter, serta revisi animasi tokoh anime dengan rig 3D atau FBX, seperti arah tatapan, kepala menoleh, sambungan leher dan proporsi tubuh. Siapkan juga judul dan caption untuk unggahan video anime jika diminta.
+description: Buat video fun fact dan penjelasan anime vertikal bergaya ilustrasi 2.5D, dengan pertanyaan tentang tokoh, diagram relasi, metafora 3D, ilustrasi karakter berlapis, narasi dan subtitle pendek. Gunakan untuk bedah strategi, motif atau teori karakter, serta revisi animasi tokoh anime dengan rig 3D atau FBX, seperti arah tatapan, kepala menoleh, sinkronisasi bibir, stabilitas wajah, sambungan leher, proporsi tubuh dan uji gerak per frame. Siapkan juga judul dan caption untuk unggahan video anime jika diminta.
 ---
 
 # Anime explainer
@@ -9,9 +9,22 @@ Ikuti tahap yang diminta. Jika pengguna meminta video jadi, lanjutkan dari naska
 
 ## Patokan utama untuk fun fact anime
 
-Gunakan [gaya Bekas Luka Jinshi](references/patokan-jinshi.md) sebagai acuan pilihan untuk video berikutnya, kecuali pengguna memilih gaya lain. Utamakan ilustrasi 2,5D yang tetap bervolume ketika menoleh, gerakan mata yang mendahului tubuh, dan reaksi tokoh yang mengikuti rekaman. Untuk proyek baru mulai dari 1080 × 1920 pada 60 fps. Gunakan tempo cerita dan jeda aktual untuk menentukan panjang adegan.
+Untuk adegan bicara dan menoleh, ikuti [patokan Guen V2 dan Maomao V5](references/guen-maomao.md). Pakai model pilihan pengguna dan pertahankan bentuk kepala lokal selama rotasi. Gerakkan mata lebih dulu, susul dengan kepala dan bahu, lalu redakan ayunan rambut. Pisahkan bukaan bibir dari rahang dan cocokkan giliran bicara dengan audio. Panduan [Bekas Luka Jinshi](references/patokan-jinshi.md) tetap menjadi acuan tambahan untuk kontur wajah panjang, struktur cerita dan subtitle. Untuk proyek baru mulai dari 1080 × 1920 pada 60 fps.
+
+Jika pengguna meminta penilaian model, tampilkan hasil render tampak depan, sudut acuan dan ekspresi berdampingan dengan unggahan serta versi sebelumnya bila ada. Jika meminta uji gerak, buat cuplikan singkat dengan kamera tetap, adegan bersubtitle, video bersih dan [pemutar per frame](references/guen-maomao.md#pemutar-lokal). Untuk video jadi, gunakan pemeriksaan ini di dalam produksi. Ikuti batas tahap yang diminta pengguna.
 
 Jika yang diminta hanya judul dan caption, berikan satu pasangan siap unggah. Jadikan kejanggalan adegan sebagai judul. Pakai caption untuk memberi konteks, menahan jawaban, lalu mengajak penonton menafsirkan ekspresi atau ucapan tokoh. Beri peringatan spoiler jika membahas bagian akhir cerita. Pisahkan caption unggahan dari subtitle video dan tag narator.
+
+## Pemeran setiap cerita
+
+Untuk seri Kusuriya Evan, buka setiap video dengan Maomao. Setelah pembuka, pusatkan gambar pada orang yang tindakannya sedang diceritakan. Pertahankan mutu gambar Maomao dan Jinshi pada setiap tokoh, termasuk pemeran pendukung. Pertahankan wajah, usia, pakaian, rambut, postur dan ciri khas tiap orang sesuai ceritanya.
+
+1. Sebelum menggambar atau merender, baca seluruh narasi. Petakan nama, julukan, hubungan keluarga, pelaku yang disebut lewat kata ganti, dan orang dalam kilas balik ke waktu rekaman. Bedakan tokoh yang melakukan tindakan dengan tokoh yang hanya menjadi pembanding. Pisahkan tokoh fiksi dari narator dan nama penulis yang dikutip.
+2. Riset tokoh baru secara mandiri. Cari gambar di situs resmi anime, bagan keluarga, halaman karakter dan cuplikan episode. Periksa apakah kostum, umur, hubungan dan waktu adegannya tepat. Catat tautan aslinya serta hal yang belum terverifikasi. Gunakan pencarian ini untuk riset visual dan ilustrasi diam. Untuk animasi karakter asli, gunakan materi relevan yang diunggah pengguna. Cek dulu semua unggahan sebelumnya agar tidak meminta dua kali. Pisahkan sumber daring, gambar diam dan bahan animasi.
+3. Beri tiap pemeran aksi yang bisa dibaca dari wajah, arah pandang atau gesturnya. Saat seseorang menolak hidangan, perlihatkan reaksinya lebih dulu, lalu reaksi orang yang menyadarinya. Untuk dua kejadian berbeda, gunakan potongan silang. Pertahankan arah pandang dan waktu kejadiannya. Gunakan detail benda singkat untuk membantu menjelaskan bukti.
+4. Gambarkan pemeran dengan anatomi dan gerak berlapis yang setara dengan tokoh utama. Pisahkan arah tatapan, kelopak, ekspresi, putaran kepala, bahu, tangan, rambut, lengan baju dan jubah. Periksa sambungan lengan sampai ujung jari serta kontak benda yang digenggam pada awal, tengah, dan akhir gerakan. Jangan mengganti tokoh dengan simbol, teks, foto tempel, tokoh lain atau objek yang digeser dan diperbesar.
+5. Cocokkan setiap pemeran dengan gambar yang benar-benar terlihat dalam ekspor. Tulis terpisah siapa yang terlihat bergerak, siapa yang baru ada di ilustrasi, dan siapa yang masih perlu bahan. Bila beberapa pemeran belum bisa dianimasikan, lanjutkan bagian yang bisa dikerjakan dan tandai status hasil dengan jelas. Jangan menyebut seluruh pemain sudah tampil hanya karena mereka ada di sampul atau dialog.
+
 
 ## Pola visual
 
@@ -42,7 +55,7 @@ Untuk rig 3D, FBX atau gerak badan yang bisa dilihat dari berbagai arah, ikuti [
 
 Bila ada tokoh yang bergerak, baca [panduan anatomi dan uji pose](references/anatomi.md) sebelum menyiapkan rig. Cocokkan ukuran dengan gambar karakter dan konstruksi sudut yang diberikan pengguna. Bila pengguna menandai masalah pada satu frame, lacak waktunya dan simpan frame itu beserta gerak sebelum dan sesudahnya sebagai pembanding.
 
-- Bangun kepala dari volume tengkorak dan rahang. Proyeksikan garis mata, telinga, hidung, bibir dan dagu bersama. Buat pose depan, tiga perempat, antara dan profil. Sesuaikan bentuk antara sebelum menambah gerak kamera.
+- Bangun kepala dari volume tengkorak dan rahang. Proyeksikan garis mata, telinga, hidung, bibir dan dagu bersama. Buat pose depan, tiga perempat, antara dan profil. Sesuaikan bentuk antara sebelum menambah gerak kamera. Bandingkan lebar di garis mata dan mulut dengan acuan tokoh. Jaga lengkung tulang pipi, sudut rahang di bawah telinga dan ujung dagu saat kepala berputar.
 - Sambungkan belakang telinga ke leher, dada dan bahu. Pertahankan sambungan bahu, siku, pergelangan serta pangkal jari. Gerakkan torso, rambut dan lapisan baju sejalan dengan gerak tulang dan arah gaya.
 - Uji putaran dua arah pada skala tetap, termasuk pose saat mata terbuka. Tinjau siluet, tatapan, tengkuk, kerah dan tangan pada kecepatan normal serta lambat. Perbaiki frame yang rusak dan render ulang. [Contoh rig untuk ilustrasi 2D](scripts/anatomi-kepala.cjs) dan [uji geometri](scripts/uji-anatomi.cjs) tersedia untuk Node.js.
 

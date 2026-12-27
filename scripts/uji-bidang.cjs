@@ -18,7 +18,7 @@ for(let round of [true,false])for(let pitch of [-22,-18,-12,-6,0,6,12,18,22]){
   assert(p.ear<near.x&&near.x<p.nose&&p.jaw[0]<p.chin,label)
   assert(near.y<p.yN&&p.yN<p.yM&&p.yM<p.yC,label)
   assert(near.w<=1&&near.w>.72&&far.w>.4,label)
-  assert.equal(far.visible,yaw<50,label)
+  assert.equal(far.visible,yaw<(round?50:58),label)
   if(yaw>=60)assert.deepEqual([p.nose,p.yN],p.outline[5].slice(-2),label)
   closest=Math.min(closest,p.yN-near.y,p.yM-p.yN,p.yC-p.yM)
   // Rotation about the ear axis preserves distances in the skull, even

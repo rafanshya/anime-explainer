@@ -12,7 +12,13 @@ assert(Math.abs(deg(last.yaw)+52)<.01)
 assert(Math.abs(deg(last.torso)+52*.55)<.01)
 assert(Math.abs(deg(last.hips)+52*.225)<.01)
 assert(at(seq,.21).look>.25 && Math.abs(deg(at(seq,.21).yaw))<3)
-assert(frames[28].blink>.98)
+// At .47 s the next full frame is 29. Check the approach and release too.
+assert(frames[28].blink>.96 && frames[28].blink<frames[29].blink)
+assert.equal(frames[29].blink,1)
+assert(frames[32].blink>0 && frames[32].blink<frames[29].blink)
+assert.equal(frames[40].blink,0)
+const response=sample(seq,.5,{...options,voice:1,amplitude:Array.from({length:60},(_,i)=>i===30?1:0)})
+assert(response.pose.talk>0 && response.pose.talk<=.2)
 assert(frames.some(f=>Math.abs(f.flow[11]-f.flow[0])>.001))
 let maxStep=0
 for(const [i,f] of frames.entries()){

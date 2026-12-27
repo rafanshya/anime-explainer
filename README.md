@@ -1,6 +1,6 @@
 # Anime Explainer
 
-Skill untuk Codex yang membantu membuat video fun fact anime dalam bahasa Indonesia. Versi **v1.0.0** memakai gaya gerak 2,5D dari proyek *Bekas Luka Jinshi*. Mulai dari [SKILL.md](SKILL.md) atau langsung coba [contoh gerak dan subtitle](references/patokan-jinshi.md).
+Skill untuk Codex yang membantu membuat video fun fact anime dalam bahasa Indonesia. Mulai dari [SKILL.md](SKILL.md). Untuk adegan percakapan, gunakan [gerak Guen dan Maomao](references/guen-maomao.md) dengan sinkronisasi bibir dan pemutar per frame. Lihat juga [kontur wajah Jinshi dan subtitle](references/patokan-jinshi.md).
 
 ## Pakai di Codex
 
