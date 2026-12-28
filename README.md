@@ -2,6 +2,7 @@
 
 Skill untuk Codex yang membantu membuat video fun fact anime dalam bahasa Indonesia. Mulai dari [SKILL.md](SKILL.md).
 
+- [Suara Himmel · Full-V4](references/patokan-frieren-v4.md) menjadi patokan grafis untuk karakter, kedalaman adegan, pencahayaan dan detail benda hingga saat kamera mendekat.
 - [Jamuan Lishu, versi akhir](references/patokan-lishu.md) menjadi patokan ekspresi. Ikuti perubahan senyum ke ragu saat menoleh, cocokkan bentuk bibir dengan ujaran, lalu periksa geraknya dengan putar ulang dan pembesaran wajah.
 - [Guen dan Maomao](references/guen-maomao.md) memperlihatkan cara mengatur tatapan, badan, rambut, gestur dan giliran bicara.
 - [Bekas Luka Jinshi](references/patokan-jinshi.md) membahas kontur wajah panjang, struktur cerita dan subtitle.
